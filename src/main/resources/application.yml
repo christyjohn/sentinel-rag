@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: sentinel-rag
+  datasource:
+    url: jdbc:postgresql://localhost:5432/sentinel_rag
+    username: sentinel
+    password: sentinel_dev_password
+    hikari:
+      data-source-properties:
+        options: -c TimeZone=UTC
+  ai:
+    # Explicitly select providers in Spring AI 1.0.0
+    model:
+      embedding: ollama
+      chat: openai
+
+    # Primary Cloud LLM (Google AI Studio Free Tier)
+    openai:
+      base-url: https://generativelanguage.googleapis.com/v1beta/openai
+      api-key: ${GEMINI_API_KEY}
+      chat:
+        options:
+          model: gemini-2.5-flash
+          temperature: 0.1
+
+    # Local Ollama (Unlimited Embeddings + Fallback Chat Model)
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: qwen2.5-coder:7b
+          temperature: 0.1
+      embedding:
+        options:
+          model: nomic-embed-text
+
+    # PgVector Auto-Initialization
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 768
