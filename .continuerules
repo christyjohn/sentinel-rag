@@ -11,11 +11,11 @@ You are assisting on **Sentinel-RAG**, a production-grade Java 21 / Spring Boot 
 ## 2. Spring AI 1.0.0 Specific Rules
 - **ChatClient API:** Use the fluent `ChatClient` API (`chatClient.prompt().user(...).advisors(...).call().entity(MyRecord.class)`). Do not use deprecated `PromptTemplate` or legacy `ChatClient` methods from Spring AI milestone releases.
 - **Dual-Model Routing:** Respect the dual-provider setup:
-    - Primary `ChatClient` (`@Qualifier("primaryChatClient")`) targets Google Gemini (`OpenAiChatModel` pointed at Google's OpenAI-compatible endpoint).
-    - Fallback `ChatClient` (`@Qualifier("fallbackChatClient")`) targets local Ollama (`OllamaChatModel` running `qwen2.5-coder:7b`).
-    - Embeddings always use local `OllamaEmbeddingModel` (`nomic-embed-text`, 768 dimensions) wired to `PgVectorStore`.
+  - Primary `ChatClient` (`@Qualifier("primaryChatClient")`) targets Google Gemini (`OpenAiChatModel` pointed at Google's OpenAI-compatible endpoint).
+  - Fallback `ChatClient` (`@Qualifier("fallbackChatClient")`) targets local Ollama (`OllamaChatModel` running `qwen2.5-coder:3b`).
+  - Embeddings always use local `OllamaEmbeddingModel` (`nomic-embed-text`, 768 dimensions) wired to `PgVectorStore`.
 - **RAG & Metadata Filtering:** Always scope `SearchRequest` queries with metadata filter expressions (e.g., `service_name`) via `FilterExpressionBuilder` to prevent cross-service retrieval bleed.
-- **Tool Calling Safety:** Methods annotated with `@Tool` must be strictly **read-only** diagnostic operations (fetching metrics, recent deployments, or error logs). Never expose state-mutating or destructive operations as LLM tools.
+- **Pluggable Telemetry & Tool Calling Safety:** Methods annotated with `@Tool` must delegate to the `TelemetryProvider` port (supporting live `localhost` Spring Boot Actuator endpoints with simulated fallback) and remain strictly **read-only** diagnostic operations (fetching metrics, recent deployments, or error logs). Never expose state-mutating or destructive operations as LLM tools.
 - **Grounding & Escalation:** System prompts for incident triage must instruct the model to cite `document_id` metadata from retrieved chunks and set `requiresHumanEscalation = true` if evidence is insufficient.
 
 ## 3. Resilience, Observability & Error Handling

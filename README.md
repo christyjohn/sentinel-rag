@@ -23,7 +23,7 @@ Generic "chat with your PDF" demos fail in production because they hallucinate a
 2. **Bounded Agentic Diagnostics (`@Tool` Calling):** Allows the LLM to invoke strictly **read-only** diagnostic tools (connection pool stats, recent deployments, error logs) before forming a hypothesis.
 3. **Deterministic Structured Outputs:** Uses Spring AI's `BeanOutputConverter` to bind LLM responses to strict Java 21 `record` schemas (`TriageReport`) ready for PagerDuty, Slack, or Jira webhooks.
 4. **Confidence-Based Escalation Guardrails:** Enforces grounding rules requiring explicit `document_id` citations and flipping `requiresHumanEscalation = true` when evidence falls below similarity thresholds.
-5. **Cloud-to-Local LLM Resilience:** Routes primary inference to **Google Gemini (`gemini-2.5-flash`)** and automatically fails over to a local **Ollama (`qwen2.5-coder:7b`)** model via **Resilience4j** `@Retry` and `@CircuitBreaker` on HTTP `429`/timeout errors.
+5. **Cloud-to-Local LLM Resilience:** Routes primary inference to **Google Gemini (`gemini-2.5-flash`)** and automatically fails over to a local **Ollama (`qwen2.5-coder:3b`)** model via **Resilience4j** `@Retry` and `@CircuitBreaker` on HTTP `429`/timeout errors.
 
 ---
 
@@ -65,16 +65,16 @@ Sentinel-RAG is decoupled from target microservices through a hexagonal **`Telem
 
 ## Tech Stack
 
-| Layer | Technology |
-| :--- | :--- |
-| **Language & Core** | Java 21 (Records, Pattern Matching), Spring Boot 3.4+ |
-| **AI Orchestration** | Spring AI 1.0.0 (`ChatClient`, `Advisors`, `BeanOutputConverter`, `@Tool`) |
-| **Primary Cloud LLM** | Google AI Studio (`gemini-2.5-flash` via OpenAI-compatible endpoint) |
-| **Local LLM & Embeddings** | Ollama (`qwen2.5-coder:7b` for fallback chat, `nomic-embed-text` for 768d embeddings) |
-| **Vector Store** | PostgreSQL 16 + `pgvector` (HNSW cosine similarity index) |
-| **Resilience** | Resilience4j (`@Retry`, `@CircuitBreaker`) |
-| **Observability** | Spring Boot Actuator, Micrometer Observation, Prometheus metrics (`gen_ai.client.*`) |
-| **Testing & Evals** | JUnit 5, Testcontainers (`pgvector`), automated LLM-as-a-Judge evaluation suite |
+| Layer | Technology                                                                            |
+| :--- |:--------------------------------------------------------------------------------------|
+| **Language & Core** | Java 21 (Records, Pattern Matching), Spring Boot 3.4+                                 |
+| **AI Orchestration** | Spring AI 1.0.0 (`ChatClient`, `Advisors`, `BeanOutputConverter`, `@Tool`)            |
+| **Primary Cloud LLM** | Google AI Studio (`gemini-2.5-flash` via OpenAI-compatible endpoint)                  |
+| **Local LLM & Embeddings** | Ollama (`qwen2.5-coder:3b` for fallback chat, `nomic-embed-text` for 768d embeddings) |
+| **Vector Store** | PostgreSQL 16 + `pgvector` (HNSW cosine similarity index)                             |
+| **Resilience** | Resilience4j (`@Retry`, `@CircuitBreaker`)                                            |
+| **Observability** | Spring Boot Actuator, Micrometer Observation, Prometheus metrics (`gen_ai.client.*`)  |
+| **Testing & Evals** | JUnit 5, Testcontainers (`pgvector`), automated LLM-as-a-Judge evaluation suite       |
 
 ---
 
@@ -88,7 +88,7 @@ Sentinel-RAG is decoupled from target microservices through a hexagonal **`Telem
 ### 2. Pull Local Ollama Models (Zero Cost)
 ```bash
 ollama pull nomic-embed-text
-ollama pull qwen2.5-coder:7b
+ollama pull qwen2.5-coder:3b
 ```
 
 ### 3. Configure Free Google AI Studio Key

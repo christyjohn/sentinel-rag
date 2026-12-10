@@ -28,7 +28,7 @@ spring:
       base-url: http://localhost:11434
       chat:
         options:
-          model: qwen2.5-coder:7b
+          model: qwen2.5-coder:3b
           temperature: 0.1
       embedding:
         options:
